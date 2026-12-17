@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 협업 프로젝트의 산출물 재검증</title>
+<style>
+:root{color-scheme:light;font-family:"Malgun Gothic",system-ui,sans-serif;color:#172a39;background:#f1f5f6}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 2rem,56rem);margin:clamp(1.5rem,6vw,5rem) auto;background:white;border:1px solid #d6e1e5;border-radius:1rem;padding:clamp(1.25rem,5vw,3.5rem)}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.18;margin:1rem 0}p{line-height:1.75}.meta{color:#465a69}.actions{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.6rem 0 2.5rem}a{color:#005d61;text-underline-offset:.2rem}.button{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .9rem;border:1px solid #00676c;border-radius:.45rem;text-decoration:none}.primary{background:#00676c;color:#fff}a:focus-visible{outline:3px solid #1e57a3;outline-offset:3px}h2{margin:2rem 0 .75rem}table{width:100%;border-collapse:collapse;text-align:left}caption{text-align:left;margin-bottom:.5rem;color:#465a69}th,td{padding:.7rem;border-bottom:1px solid #d6e1e5}thead{background:#e9f1f2}li{margin:.5rem 0;line-height:1.5}
+</style>
+</head>
+<body><main>
+<header><p class="meta">과제 10 연구 논문</p><h1>AI 협업 프로젝트의 산출물 재검증</h1><p class="meta">박동희 · 2026년 12월 17일</p></header>
+<p>데이터 대시보드, 업무 기록, 자기소개, 게임을 포함한 기존 프로젝트 여섯 건을 살펴보고, 문서에 연결된 핵심 기능 검사를 재실행할 수 있는 범위를 조사했습니다.</p>
+<nav class="actions" aria-label="논문과 재현 자료">
+<a class="button primary" href="./T10_Research_Paper.pdf">논문 PDF 보기</a>
+<a class="button" href="./T10_Research_Package.zip" download>재현 패키지 ZIP</a>
+<a class="button" href="https://github.com/donghee3465-pixel/t10-ai-project-reproducibility">GitHub 소스 저장소</a>
+</nav>
+<section aria-labelledby="result"><h2 id="result">연구 결과</h2>
+<table><caption>검증 조건을 충족한 사례</caption><thead><tr><th scope="col">자료 제공 범위</th><th scope="col">충족 사례</th></tr></thead><tbody><tr><th scope="row">대표 산출물</th><td>0/6</td></tr><tr><th scope="row">전체 작업 폴더</th><td>2/6</td></tr></tbody></table>
+<p>전체 폴더에서 대시보드 검사 10건과 다이어리 검사 3건이 통과했습니다. 프로젝트 3건 이상이 재검증 조건을 충족할 것이라는 가설은 지지되지 않았습니다.</p></section>
+<section aria-labelledby="reproduce"><h2 id="reproduce">집계 재현</h2><ol><li>재현 패키지를 내려받아 새 폴더에 압축을 풉니다.</li><li>Python 3으로 <code>python analyze.py</code>를 실행합니다.</li><li>A 0/6과 B 2/6이 논문 표 2의 값과 일치하는지 확인합니다.</li></ol></section>
+</main></body></html>
