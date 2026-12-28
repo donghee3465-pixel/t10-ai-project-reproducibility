@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="프로젝트의 테스트 근거를 점검하고 인수인계에 쓸 검증 기록을 만드는 도구">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>프로젝트 재검증 도구 · BR-B</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #13263e;
+      --ink: #162b43;
+      --muted: #506177;
+      --blue: #1f56b5;
+      --line: #d8e2ee;
+      --paper: #f1f5fa;
+      --white: #fff;
+      --focus: #2565da;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body { margin: 0; }
+    button, input, textarea, select { font: inherit; }
+    a { color: var(--blue); text-underline-offset: .22em; }
+    button { cursor: pointer; }
+    button[disabled] { cursor: default; opacity: .56; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wrap { max-width: 1180px; margin-inline: auto; padding-inline: 26px; }
+    .masthead { background: #fff; border-bottom: 1px solid var(--line); }
+    .masthead .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 62px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
+    .mark { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 7px; background: var(--blue); color: white; }
+    .masthead a { font-size: .875rem; text-decoration: none; font-weight: 700; }
+    .hero { padding: 39px 0 42px; background: linear-gradient(115deg, #13263e 45%, #213d67); color: #fff; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr); gap: 32px; align-items: center; }
+    .hero h1 { margin: 0 0 9px; font-size: clamp(2rem, 5vw, 3.05rem); letter-spacing: -.07em; line-height: 1.23; }
+    .hero p { color: #e3edfc; margin: 0; word-break: keep-all; }
+    .citation-box { border-left: 2px solid #86aff3; padding: 6px 0 6px 15px; }
+    .citation-box p { margin-top: 3px; font-weight: 700; }
+    .citation-box small { color: #c7d9f5; font-size: .875rem; }
+    main { padding-block: 25px 38px; }
+    h2 { font-size: 1.25rem; letter-spacing: -.035em; margin: 0; }
+    h3 { font-size: 1.03rem; margin: 0; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 4px 12px #142d4810; }
+    .sample-panel { padding: 19px 21px; margin-bottom: 17px; }
+    .row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 14px; margin-bottom: 13px; }
+    .row-head p, .hint, .section-note { margin: 3px 0 0; color: var(--muted); font-size: .875rem; }
+    .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .sample { min-height: 65px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #f7f9fc; color: var(--ink); }
+    .sample strong, .sample span { display: block; }
+    .sample span { color: var(--muted); font-size: .85rem; }
+    .sample:hover, .sample[aria-pressed="true"] { background: #eaf2ff; border-color: #7c9edb; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: 17px; }
+    .editor, .decision, .research { padding: 20px; }
+    .fields { display: grid; gap: 13px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 13px; }
+    .field { min-width: 0; }
+    label { display: block; margin-bottom: 4px; font-size: .875rem; font-weight: 700; }
+    input, select, textarea { display: block; width: 100%; border: 1px solid #b9cada; border-radius: 7px; padding: 8px 10px; min-height: 41px; background: #fcfdff; color: var(--ink); }
+    textarea { resize: vertical; min-height: 64px; }
+    input::placeholder, textarea::placeholder { color: #5d6f85; font-size: .875rem; }
+    input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #a53136; background: #fff6f6; }
+    .error { color: #9a282d; font-size: .875rem; margin: 3px 0 0; }
+    .error:empty { display: none; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 17px; }
+    .primary, .secondary { border-radius: 7px; padding: 8px 13px; min-height: 42px; font-weight: 750; font-size: .91rem; }
+    .primary { border: 1px solid var(--blue); color: white; background: var(--blue); }
+    .primary:hover { background: #17458f; }
+    .secondary { border: 1px solid #adc2de; color: #1b4e9e; background: #f3f7ff; }
+    .secondary:hover:not(:disabled) { background: #e4eeff; }
+    .decision h2 { margin-bottom: 12px; }
+    .result { border-radius: 8px; padding: 12px; background: #eef3fa; border: 1px solid #d8e2ee; }
+    .result[data-tone="pass"] { background: #e9f7ef; border-color: #bfdcca; color: #075536; }
+    .result[data-tone="blocked"] { background: #fff4dc; border-color: #ead4a0; color: #78500f; }
+    .result[data-tone="fail"] { background: #fff0f0; border-color: #eac4c4; color: #982b34; }
+    .result strong { display: block; font-size: 1.05rem; overflow-wrap: anywhere; }
+    .result p { margin: 3px 0 0; font-size: .9rem; overflow-wrap: anywhere; }
+    .result small { display: block; margin-top: 6px; font-size: .875rem; }
+    .evidence-title { margin-top: 18px; }
+    .evidence { margin: 4px 0 10px; }
+    .evidence div { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid #edf0f5; padding: 5px 0; font-size: .9rem; }
+    .evidence dd { margin: 0; color: #52657b; font-weight: 700; }
+    .evidence dd[data-present="true"] { color: #146547; }
+    #download-status { min-height: 1.35em; }
+    .research { margin-top: 17px; }
+    .chart { margin: 12px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .metric { padding: 12px 13px; border: 1px solid var(--line); border-radius: 8px; }
+    .metric p { margin: 4px 0 0; font-size: .9rem; color: var(--muted); }
+    .metric strong { font-size: 1.22rem; }
+    .bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 8px; height: 8px; }
+    .bar i { border-radius: 2px; background: #dfe8f5; }
+    .bar i.filled { background: var(--blue); }
+    .research table { width: 100%; border-collapse: collapse; margin-block: 12px 7px; font-size: .9rem; }
+    .research caption { text-align: left; margin-bottom: 5px; font-weight: 750; }
+    .research th, .research td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+    .research thead { background: #eef4fb; }
+    .jump { display: none; }
+    @media (max-width: 760px) {
+      .wrap { padding-inline: 16px; }
+      .hero { padding-block: 25px; }
+      .hero .wrap, .workspace { grid-template-columns: 1fr; gap: 14px; }
+      .jump { display: inline; }
+    }
+    @media (max-width: 470px) {
+      .samples, .field-row, .chart { grid-template-columns: 1fr; }
+      .sample { min-height: 49px; }
+      .editor, .decision, .research, .sample-panel { padding: 14px; }
+      .masthead .wrap { min-height: 53px; }
+      .masthead a { font-size: .83rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <span class="brand"><span class="mark" aria-hidden="true">✓</span> 프로젝트 검증 기록</span>
+      <a href="#research">연구 근거 보기</a>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="app-title">
+    <div class="wrap">
+      <div>
+        <h1 id="app-title">프로젝트 재검증 도구</h1>
+        <p>프로젝트를 인수인계하는 학생과 팀원이 검사 명령, 입력, 기대값, 실행 환경을 점검해 어디까지 다시 확인했는지 기록할 수 있도록 돕습니다.</p>
+      </div>
+      <div class="citation-box">
+        <small>적용한 과제 10 논문</small>
+        <p>AI 협업 프로젝트의 산출물 재검증</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="card sample-panel" aria-labelledby="sample-title">
+      <div class="row-head">
+        <h2 id="sample-title">사례 선택</h2>
+        <p>논문의 12월 28일 재실행 기록을 불러오거나 새 기록을 작성하세요.</p>
+      </div>
+      <div class="samples">
+        <button class="sample" type="button" data-case="dashboard" aria-pressed="false"><strong>서울 기온 대시보드</strong><span>다운로드 검사 · 10/10 통과</span></button>
+        <button class="sample" type="button" data-case="diary" aria-pressed="false"><strong>계획·실행 다이어리</strong><span>저장 검사 · 환경 제한 1건</span></button>
+        <button class="sample" type="button" data-case="new" aria-pressed="true"><strong>새 프로젝트 점검</strong><span>보유한 근거로 직접 판정</span></button>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="card editor" aria-labelledby="editor-title">
+        <div class="row-head">
+          <h2 id="editor-title">검사 근거 입력</h2>
+          <a class="jump" href="#decision">판정 결과 보기</a>
+        </div>
+        <form id="audit-form" novalidate autocomplete="off">
+          <div class="fields">
+            <div class="field">
+              <label for="feature">프로젝트와 확인할 기능</label>
+              <input id="feature" maxlength="140" required placeholder="예: 게임 대시보드의 집계 파일 내보내기" aria-describedby="feature-error">
+              <p class="error" id="feature-error"></p>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="command">문서에 연결된 검사 명령</label>
+                <input id="command" maxlength="250" placeholder="예: npm test" spellcheck="false">
+              </div>
+              <div class="field">
+                <label for="test-input">시험 입력이나 자료</label>
+                <input id="test-input" maxlength="250" placeholder="예: 고정된 샘플 데이터 파일">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="expected">기대 결과</label>
+                <textarea id="expected" maxlength="500" rows="2" placeholder="예: 열 순서와 합계가 기준표와 일치"></textarea>
+              </div>
+              <div class="field">
+                <label for="environment">필요한 실행 환경</label>
+                <textarea id="environment" maxlength="500" rows="2" placeholder="예: 실행 도구 버전, 로컬 연결 권한"></textarea>
+              </div>
+            </div>
+            <div class="field">
+              <label for="execution">실행 상태</label>
+              <select id="execution">
+                <option value="unobserved">적격 실행 기록 없음</option>
+                <option value="completed">기대값 비교 완료</option>
+                <option value="blocked">환경 제한으로 일부 또는 전체 미완료</option>
+              </select>
+              <div id="run-fields" hidden>
+                <div class="counts">
+                  <div class="field">
+                    <label for="passed">통과 건수</label>
+                    <input id="passed" inputmode="numeric" maxlength="10" aria-describedby="passed-error" disabled>
+                    <p class="error" id="passed-error"></p>
+                  </div>
+                  <div class="field">
+                    <label for="total">전체 건수</label>
+                    <input id="total" inputmode="numeric" maxlength="10" aria-describedby="total-error" disabled>
+                    <p class="error" id="total-error"></p>
+                  </div>
+                  <div class="field">
+                    <label for="exit-code">종료 코드</label>
+                    <input id="exit-code" inputmode="numeric" maxlength="11" aria-describedby="exit-code-error" disabled>
+                    <p class="error" id="exit-code-error"></p>
+                  </div>
+                </div>
+                <div id="block-fields" style="margin-top: 10px" hidden>
+                  <label for="block-reason">관찰을 멈춘 환경 제한</label>
+                  <textarea id="block-reason" maxlength="350" rows="2" placeholder="예: 로컬 서버에 연결하는 권한이 없어 저장 검사 중단" aria-describedby="block-reason-error" disabled></textarea>
+                  <p class="error" id="block-reason-error"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" type="submit">판정하기</button>
+            <span id="form-feedback" class="hint" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="card decision" id="decision" aria-labelledby="decision-title">
+        <h2 id="decision-title">판정과 검증 기록</h2>
+        <div class="result" id="result" role="status" aria-atomic="true" data-tone="neutral">
+          <strong id="result-title">판정 대기</strong>
+          <p id="result-detail">사례를 선택하거나 검사 근거를 입력하세요.</p>
+          <small id="result-counts" hidden></small>
+        </div>
+        <h3 class="evidence-title">입력된 검증 근거</h3>
+        <dl class="evidence">
+          <div><dt>검증할 기능</dt><dd data-evidence="feature">미입력</dd></div>
+          <div><dt>검사 명령</dt><dd data-evidence="command">미입력</dd></div>
+          <div><dt>시험 입력</dt><dd data-evidence="test-input">미입력</dd></div>
+          <div><dt>기대 결과</dt><dd data-evidence="expected">미입력</dd></div>
+          <div><dt>실행 환경</dt><dd data-evidence="environment">미입력</dd></div>
+        </dl>
+        <p class="hint">입력한 근거와 실행 기록으로 판정합니다. 실제 검사는 프로젝트 환경에서 별도로 실행하세요.</p>
+        <div class="actions">
+          <button class="secondary" id="download" type="button" disabled>검증 기록 내려받기</button>
+        </div>
+        <p class="hint" id="download-status" role="status"></p>
+      </section>
+    </div>
+
+    <section class="card research" id="research" aria-labelledby="research-title">
+      <h2 id="research-title">판정에 적용한 연구 결과</h2>
+      <p class="section-note">대표 파일에서 확보한 근거, 실제 실행 결과, 환경 때문에 끝나지 않은 검사를 구분합니다.</p>
+      <div class="chart">
+        <div class="metric">
+          <strong>0/6</strong>
+          <p>보완 점검에서 대표 파일만으로 기존 검사 명령과 필요한 자료를 함께 확인한 프로젝트</p>
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="metric">
+          <strong>2/6 (33.3%)</strong>
+          <p>원관찰에서 전체 폴더로 기존 검사를 실행해 모든 항목이 통과한 프로젝트</p>
+          <div class="bar" aria-hidden="true"><i class="filled"></i><i class="filled"></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <p class="section-note">각 수치는 서로 다른 관찰 단계에 해당합니다. 33.3%는 원관찰의 기준 충족 프로젝트 2건을 전체 6건으로 나눈 값입니다.</p>
+      <table>
+        <caption>사례별 실행 기록</caption>
+        <thead><tr><th scope="col">사례</th><th scope="col">12월 17일 원관찰</th><th scope="col">12월 28일 재실행</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">기온 대시보드</th><td>10/10 통과</td><td>10/10 통과 · 종료 코드 0</td></tr>
+          <tr><th scope="row">계획·실행 다이어리</th><td>3/3 통과</td><td>2/3 통과 · 저장 검사 미완료</td></tr>
+        </tbody>
+      </table>
+      <p class="section-note">출처: 과제 10 논문 4.2절, 5.1절, 6장, 9.3절 및 재실행 기록. <a href="https://donghee3465-pixel.github.io/t10-ai-project-reproducibility/T10_Research_Paper.pdf">과제 10 논문 보기</a></p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    // 논문의 2026년 12월 28일 재실행 기록을 예시 입력으로 옮깁니다.
+    const cases = {
+      dashboard: {
+        feature: "서울 기온 대시보드의 다운로드",
+        command: "node t05/check.cjs",
+        "test-input": "합성 입력과 보존된 기온 자료",
+        expected: "다운로드 형식, 열 순서와 값이 기준 자료와 일치",
+        environment: "Windows · Node.js 26.14.0 · 인수인계 폴더",
+        execution: "completed", passed: "10", total: "10", "exit-code": "0"
+      },
+      diary: {
+        feature: "계획·실행 다이어리의 달력·분류·저장",
+        command: "node --test tests/calendar.test.mjs tests/diary.test.mjs",
+        "test-input": "달력 경계와 날짜 분류의 고정 입력 및 임시 저장 데이터",
+        expected: "날짜 경계와 분류가 맞고, 저장한 기록이 조회·내보내기에 반영",
+        environment: "Windows · Node.js 26.14.0 · 임시 저장소 쓰기 및 로컬 서버 연결 권한",
+        execution: "blocked", passed: "2", total: "3", "exit-code": "1",
+        "block-reason": "로컬 서버 연결의 접근 권한 오류(EACCES)로 저장 통합 검사가 기대값 비교에 도달하지 못했습니다."
+      }
+    };
+
+    const fields = [...document.querySelectorAll("#audit-form input, #audit-form textarea, #audit-form select")];
+    const byId = (id) => document.getElementById(id);
+    const form = byId("audit-form");
+    const download = byId("download");
+    const evidence = [...document.querySelectorAll("[data-evidence]")];
+    const sampleButtons = [...document.querySelectorAll("[data-case]")];
+    const requiredEvidence = ["command", "test-input", "expected", "environment"];
+    const evidenceLabels = {
+      command: "검사 명령", "test-input": "시험 입력", expected: "기대 결과", environment: "실행 환경"
+    };
+    let currentRecord = null;
+    let activeCase = "new";
+    let edited = false;
+
+    function readFields() {
+      return Object.fromEntries(fields.map((field) => [field.id, field.value.trim()]));
+    }
+
+    function updateRunFields() {
+      const mode = byId("execution").value;
+      const showCounts = mode !== "unobserved";
+      const showReason = mode === "blocked";
+      byId("run-fields").hidden = !showCounts;
+      byId("block-fields").hidden = !showReason;
+      for (const id of ["passed", "total", "exit-code"]) byId(id).disabled = !showCounts;
+      byId("block-reason").disabled = !showReason;
+    }
+
+    function updateEvidence(values) {
+      for (const item of evidence) {
+        const supplied = Boolean(values[item.dataset.evidence]);
+        item.dataset.present = String(supplied);
+        item.textContent = supplied ? "입력됨" : "미입력";
+      }
+    }
+
+    function showResult(title, detail, tone = "neutral", counts = "") {
+      byId("result").dataset.tone = tone;
+      byId("result-title").textContent = title;
+      byId("result-detail").textContent = detail;
+      byId("result-counts").textContent = counts;
+      byId("result-counts").hidden = counts === "";
+    }
+
+    function clearError(field) {
+      field.removeAttribute("aria-invalid");
+      const error = byId(field.id + "-error");
+      if (error) error.textContent = "";
+    }
+
+    // 실행하지 않은 기록에는 건수를 요구하거나 0으로 채우지 않습니다.
+    function validate(values) {
+      const errors = new Map();
+      if (!values.feature) errors.set("feature", "확인할 프로젝트와 기능을 입력하세요.");
+      if (values.execution === "unobserved") return errors;
+
+      const validPassed = /^\d{1,10}$/.test(values.passed);
+      const validTotal = /^\d{1,10}$/.test(values.total) && Number(values.total) > 0;
+      if (!validPassed) errors.set("passed", "0 이상의 정수를 입력하세요.");
+      if (!validTotal) errors.set("total", "1 이상의 정수를 입력하세요.");
+      if (validPassed && validTotal && Number(values.passed) > Number(values.total)) {
+        errors.set("passed", "통과 건수는 전체 건수 이하여야 합니다.");
+      }
+      if ((values.execution === "completed" || values["exit-code"]) && !/^-?\d{1,10}$/.test(values["exit-code"])) {
+        errors.set("exit-code", "정수 종료 코드를 입력하세요.");
+      }
+      if (values.execution === "blocked") {
+        if (!values["block-reason"]) errors.set("block-reason", "검사를 막은 환경 조건을 입력하세요.");
+        if (validPassed && validTotal && Number(values.passed) === Number(values.total)) {
+          errors.set("passed", "미완료 항목이 있으면 통과 건수는 전체 건수보다 작아야 합니다.");
+        }
+      }
+      return errors;
+    }
+
+    // 논문 4.2절의 통과, 적격 실행 미관찰, 환경 제한, 기능 실패를 구분합니다.
+    function decide(values) {
+      const missing = requiredEvidence.filter((key) => !values[key]).map((key) => evidenceLabels[key]);
+      const extra = missing.length ? " 추가할 근거: " + missing.join(", ") + "." : "";
+      if (values.execution === "blocked") {
+        return {
+          title: "환경 제한으로 미완료", tone: "blocked",
+          detail: values["block-reason"] + extra
+        };
+      }
+      if (values.execution === "unobserved" || missing.length) {
+        return {
+          title: "적격 실행 미관찰", tone: "neutral",
+          detail: "핵심 기능을 판정할 실행 기록 또는 검증 근거가 부족합니다." + extra
+        };
+      }
+      if (Number(values.passed) < Number(values.total)) {
+        return { title: "기능 검사 실패", tone: "fail", detail: "기대값과 비교한 검사 중 통과하지 못한 항목이 있습니다." };
+      }
+      if (Number(values["exit-code"]) !== 0) {
+        return { title: "실행 상태 확인 필요", tone: "blocked", detail: "전 항목 통과로 입력했지만 종료 코드가 0이 아닙니다. 원래 실행 로그를 다시 확인하세요." };
+      }
+      return { title: "기준 충족", tone: "pass", detail: "검사 근거가 기록되었고 모든 항목이 통과했으며 종료 코드는 0입니다." };
+    }
+
+    function evaluate({ focusInvalid = true } = {}) {
+      for (const field of fields) clearError(field);
+      byId("download-status").textContent = "";
+      const values = readFields();
+      const errors = validate(values);
+      if (errors.size) {
+        for (const [id, message] of errors) {
+          byId(id).setAttribute("aria-invalid", "true");
+          byId(id + "-error").textContent = message;
+        }
+        currentRecord = null;
+        download.disabled = true;
+        byId("form-feedback").textContent = "표시된 입력값을 확인하세요.";
+        showResult("입력 확인 필요", "입력값을 수정한 뒤 다시 판정하세요.", "blocked");
+        if (focusInvalid) byId(errors.keys().next().value).focus();
+        return;
+      }
+
+      const decision = decide(values);
+      const counts = values.execution === "unobserved" ? "통과·전체 건수 미기록" :
+        Number(values.passed) + "/" + Number(values.total) + " 통과 · 종료 코드 " +
+        (values["exit-code"] === "" ? "미기록" : Number(values["exit-code"]));
+      const origin = activeCase === "new" ? "사용자 입력" :
+        edited ? "논문 사례를 불러온 뒤 수정한 사용자 입력" : "과제 10 논문 6장 · 2026년 12월 28일 재실행";
+      currentRecord = { values, decision, counts, origin };
+      byId("form-feedback").textContent = "판정 기록을 만들었습니다.";
+      download.disabled = false;
+      showResult(decision.title, decision.detail, decision.tone, counts);
+    }
+
+    function loadCase(key) {
+      activeCase = key;
+      edited = false;
+      const values = cases[key] || {};
+      for (const field of fields) {
+        field.value = values[field.id] ?? (field.id === "execution" ? "unobserved" : "");
+        clearError(field);
+      }
+      for (const button of sampleButtons) button.setAttribute("aria-pressed", String(button.dataset.case === key));
+      updateRunFields();
+      updateEvidence(readFields());
+      if (key !== "new") {
+        evaluate({ focusInvalid: false });
+        return;
+      }
+      currentRecord = null;
+      download.disabled = true;
+      byId("form-feedback").textContent = "";
+      byId("download-status").textContent = "";
+      showResult("판정 대기", "확인할 기능과 보유한 검사 근거를 입력하세요.");
+      byId("feature").focus();
+    }
+
+    for (const button of sampleButtons) button.addEventListener("click", () => loadCase(button.dataset.case));
+
+    form.addEventListener("input", (event) => {
+      edited = true;
+      clearError(event.target);
+      if (event.target.id === "execution") {
+        updateRunFields();
+        for (const field of fields.filter((item) => item.disabled)) clearError(field);
+      }
+      updateEvidence(readFields());
+      currentRecord = null;
+      download.disabled = true;
+      byId("form-feedback").textContent = "";
+      byId("download-status").textContent = "";
+      showResult("판정 대기", "현재 입력으로 판정하기를 눌러 기록을 만드세요.");
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      evaluate();
+    });
+
+    // 판정 당시의 입력과 출처를 브라우저에서 내려받을 수 있게 작성합니다.
+    function exportRecord(record) {
+      const { values, decision, counts, origin } = record;
+      const lines = [
+        "프로젝트 재검증 기록",
+        "자료 출처: " + origin,
+        "",
+        "프로젝트와 확인할 기능: " + values.feature,
+        ...requiredEvidence.map((id) => evidenceLabels[id] + ": " + (values[id] || "미입력")),
+        "",
+        "판정: " + decision.title,
+        "관찰 결과: " + counts,
+        "판정 근거: " + decision.detail,
+        "",
+        "판정 기준 출처: 과제 10 「AI 협업 프로젝트의 산출물 재검증」 4.2절과 9.3절"
+      ];
+      return "\ufeff" + lines.join("\r\n") + "\r\n";
+    }
+
+    download.addEventListener("click", () => {
+      if (!currentRecord) return;
+      const blob = new Blob([exportRecord(currentRecord)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "BRB_Validation_Record.txt";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      byId("download-status").textContent = "텍스트 기록을 브라우저에서 내려받습니다.";
+    });
+  </script>
+</body>
+</html>
