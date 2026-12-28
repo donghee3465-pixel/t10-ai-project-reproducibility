@@ -3,28 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#121e36">
+  <meta name="theme-color" content="#0a1527">
   <meta name="description" content="박동희의 데이터 분석 포트폴리오. 서울 기온 대시보드, 프로젝트 재검증 연구, 작업 기록을 소개합니다.">
   <title>박동희 | 데이터 분석 포트폴리오</title>
-  <link rel="stylesheet" href="style.css?v=portfolio-2">
+  <link rel="stylesheet" href="style.css?v=data-dashboard-1">
 </head>
-<body>
-  <a class="skip" href="#work-title">본문 바로가기</a>
+<body class="portfolio-dashboard">
+  <a class="skip" href="#overview-title">본문 바로가기</a>
   <header class="hero">
     <div class="wrap hero-inner">
-      <h1>박동희</h1>
-      <p class="tagline">데이터 분석가를 준비하고 있습니다.</p>
-      <p class="hero-summary">데이터가 어떻게 만들어졌는지 살피고, 다른 사람도 같은 결과를 확인할 수 있도록 계산 기준과 검증 과정을 기록합니다.</p>
-      <nav aria-label="포트폴리오 탐색">
-        <a class="nav-primary" href="#work">대표작 보기</a>
-        <a href="#story">이야기</a>
-        <a href="#records">학습 기록</a>
-        <a href="resume.html">이력서</a>
-      </nav>
+      <div class="hero-heading">
+        <p class="hero-eyebrow">데이터 분석 포트폴리오</p>
+        <h1>박동희</h1>
+      </div>
+      <div class="hero-content">
+        <p class="tagline">데이터 분석가를 준비하고 있습니다.</p>
+        <p class="hero-summary">데이터가 어떻게 만들어졌는지 살피고, 다른 사람도 같은 결과를 확인할 수 있도록 계산 기준과 검증 과정을 기록합니다.</p>
+        <nav aria-label="포트폴리오 탐색">
+          <a class="nav-primary" href="#work">대표작 보기</a>
+          <a href="#story">이야기</a>
+          <a href="#records">학습 기록</a>
+          <a href="resume.html">이력서</a>
+        </nav>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
+    <section class="dashboard-overview" id="overview" aria-labelledby="overview-title">
+      <h2 id="overview-title" tabindex="-1">데이터로 보는 프로젝트</h2>
+      <dl class="dashboard-metrics">
+        <div><dt>학습 기록일</dt><dd>25<span>일</span></dd></div>
+        <div><dt>아침·마무리 기록</dt><dd>50<span>건</span></dd></div>
+        <div><dt>전체 작업 폴더에서 검증 기준을 충족한 프로젝트</dt><dd>2<span> / 6건</span></dd></div>
+      </dl>
+
+      <div class="dashboard-charts">
+        <figure class="dashboard-panel" aria-labelledby="weeks-title">
+          <figcaption>
+            <h3 id="weeks-title">주별 학습 기록</h3>
+            <p>2026.11.18–12.24 · 단위 일</p>
+          </figcaption>
+          <!-- 아래 6개 막대는 날짜별 학습 기록의 주간 합계입니다. -->
+          <div class="week-chart">
+            <div class="week-scale" aria-hidden="true"><span>7</span><span>0</span></div>
+            <ol class="week-bars">
+                <li aria-label="11/16 시작 주, 3일 기록">
+                  <div class="week-track"><span class="week-bar" style="--days: 3"><b>3</b></span></div>
+                  <time datetime="2026-11-16">11/16</time>
+                </li>
+                <li aria-label="11/23 시작 주, 3일 기록">
+                  <div class="week-track"><span class="week-bar" style="--days: 3"><b>3</b></span></div>
+                  <time datetime="2026-11-23">11/23</time>
+                </li>
+                <li aria-label="11/30 시작 주, 5일 기록">
+                  <div class="week-track"><span class="week-bar" style="--days: 5"><b>5</b></span></div>
+                  <time datetime="2026-11-30">11/30</time>
+                </li>
+                <li aria-label="12/07 시작 주, 5일 기록">
+                  <div class="week-track"><span class="week-bar" style="--days: 5"><b>5</b></span></div>
+                  <time datetime="2026-12-07">12/07</time>
+                </li>
+                <li aria-label="12/14 시작 주, 5일 기록">
+                  <div class="week-track"><span class="week-bar" style="--days: 5"><b>5</b></span></div>
+                  <time datetime="2026-12-14">12/14</time>
+                </li>
+                <li aria-label="12/21 시작 주, 4일 기록">
+                  <div class="week-track"><span class="week-bar" style="--days: 4"><b>4</b></span></div>
+                  <time datetime="2026-12-21">12/21</time>
+                </li>
+            </ol>
+          </div>
+          <a class="panel-link" href="#records">날짜별 학습 기록 보기</a>
+        </figure>
+
+        <figure class="dashboard-panel" aria-labelledby="temperature-title">
+          <figcaption>
+            <h3 id="temperature-title">서울 기온 저장값</h3>
+            <p>2026.12.08–12.09 · Open-Meteo</p>
+          </figcaption>
+          <div class="temperature-summary" aria-hidden="true"><strong>−2.1 °C</strong><span>이전 기록 대비</span></div>
+          <div class="temperature-chart" role="img" aria-label="서울 모델 기반 기온이 12월 8일 7.4도에서 12월 9일 5.3도로 2.1도 낮아짐">
+            <div class="temperature-scale" aria-hidden="true"><span>10</span><span>5</span><span>0</span></div>
+            <div class="temperature-plot" style="--first-y: 26%; --second-y: 47%" aria-hidden="true">
+              <span class="temperature-line"></span>
+              <span class="temperature-point first"><b>7.4°</b></span>
+              <span class="temperature-point second"><b>5.3°</b></span>
+              <div class="temperature-dates"><time datetime="2026-12-08">12/08</time><time datetime="2026-12-09">12/09</time></div>
+            </div>
+          </div>
+          <a class="panel-link" href="https://donghee3465-pixel.github.io/t04-seoul-temperature/">기온 대시보드 보기</a>
+        </figure>
+
+        <figure class="dashboard-panel" aria-labelledby="research-chart-title">
+          <figcaption>
+            <h3 id="research-chart-title">검증 기준 충족 프로젝트</h3>
+            <p>동일한 프로젝트 6건 · 자료 제공 범위별</p>
+          </figcaption>
+          <dl class="research-bars">
+            <div>
+              <dt>대표 산출물</dt>
+              <dd><div class="research-track" aria-hidden="true"></div><strong>0/6</strong></dd>
+            </div>
+            <div>
+              <dt>전체 작업 폴더</dt>
+              <dd><div class="research-track" aria-hidden="true"><span class="research-fill"></span></div><strong>2/6</strong></dd>
+            </div>
+          </dl>
+          <a class="panel-link" href="../index.html">연구 결과와 검증 기준 보기</a>
+        </figure>
+      </div>
+    </section>
+
     <section class="section works" id="work" aria-labelledby="work-title">
       <div class="section-head">
         <h2 id="work-title" tabindex="-1">대표작</h2>
